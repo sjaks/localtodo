@@ -4,11 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f7f9fc">
-  <title>Flowboard | A calm place for the work</title>
+  <title>Localtodo - sjaks.iki.fi</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <main class="app-shell">
+    <header class="app-header">
+      <h1>Localtodo</h1>
+      <div class="data-actions">
+        <button id="backup-button" type="button">Backup</button>
+        <button id="import-button" type="button">Import</button>
+        <input id="import-file" type="file" accept="application/json,.json" hidden>
+      </div>
+    </header>
     <section class="board" aria-label="Kanban board">
       <div class="column column-stuck" data-status="stuck" tabindex="0" aria-label="Stuck column">
         <div class="column-heading"><div><span class="column-dot"></span><h2>Stuck</h2></div><span class="count" data-count="stuck">0</span></div>
@@ -31,6 +39,21 @@
       </div>
     </section>
   </main>
+
+  <button class="help-button" id="help-button" type="button" aria-label="Show keyboard shortcuts" title="Keyboard shortcuts">?</button>
+  <div class="shortcuts-backdrop" id="shortcuts-modal" hidden>
+    <section class="shortcuts-modal" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
+      <button class="close-shortcuts" id="close-shortcuts" type="button" aria-label="Close keyboard shortcuts">×</button>
+      <p class="eyebrow">Quick controls</p>
+      <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+      <div class="shortcut-list">
+        <div><span>Move between columns</span><kbd>←</kbd><kbd>→</kbd></div>
+        <div><span>Move through tickets</span><kbd>↑</kbd><kbd>↓</kbd></div>
+        <div><span>Open ticket details</span><kbd>Enter</kbd></div>
+        <div><span>Start a new TODO</span><kbd>Space</kbd></div>
+      </div>
+    </section>
+  </div>
 
   <script src="app.js"></script>
 </body>

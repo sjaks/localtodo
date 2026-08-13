@@ -1,10 +1,17 @@
 const STORAGE_KEY = 'flowboard-tickets-v1';
 const statuses = ['stuck', 'todo', 'doing', 'done'];
+const cardTints = ['blue', 'green', 'purple', 'peach', 'sky'];
+function randomCardTint() { return cardTints[Math.floor(Math.random() * cardTints.length)]; }
 const seedTickets = [
-  { id: crypto.randomUUID(), title: 'Sketch the first bright idea', status: 'todo', notes: 'Give the thought a little room before making it perfect.', due: '' },
-  { id: crypto.randomUUID(), title: 'Ask for a second pair of eyes', status: 'doing', notes: 'A fresh perspective might be exactly what this needs.', due: '' },
-  { id: crypto.randomUUID(), title: 'Waiting on the good news', status: 'stuck', notes: 'The next step is with someone else for now.', due: '' },
-  { id: crypto.randomUUID(), title: 'Send the tiny thank-you', status: 'done', notes: '', due: '' }
+  { id: crypto.randomUUID(), title: 'Rename the variable from temp to temp_final_v2', status: 'todo', notes: 'It is temporary until the next sprint, obviously.', due: '', tint: randomCardTint() },
+  { id: crypto.randomUUID(), title: 'Teach the bug some manners', status: 'todo', notes: 'Ask it politely to stop appearing in production.', due: '', tint: randomCardTint() },
+  { id: crypto.randomUUID(), title: 'Write tests before the code gets ideas', status: 'todo', notes: 'A small test suite is cheaper than a large apology.', due: '', tint: randomCardTint() },
+  { id: crypto.randomUUID(), title: 'Waiting for npm install to finish', status: 'stuck', notes: 'The progress bar has entered a philosophical phase.', due: '', tint: randomCardTint() },
+  { id: crypto.randomUUID(), title: 'Pair-program with the rubber duck', status: 'doing', notes: 'The duck has strong opinions about semicolons.', due: '', tint: randomCardTint() },
+  { id: crypto.randomUUID(), title: 'Refactor the function that does everything', status: 'doing', notes: 'It currently also makes coffee on Tuesdays.', due: '', tint: randomCardTint() },
+  { id: crypto.randomUUID(), title: 'Close the ticket and pretend it was planned', status: 'done', notes: '', due: '', tint: randomCardTint() },
+  { id: crypto.randomUUID(), title: 'Merge without summoning the conflict wizard', status: 'done', notes: '', due: '', tint: randomCardTint() },
+  { id: crypto.randomUUID(), title: 'Deploy on Friday and learn nothing', status: 'done', notes: '', due: '', tint: randomCardTint() }
 ];
 let tickets = loadTickets();
 let expandedId = null;
@@ -40,7 +47,7 @@ function renderTicket(ticket) {
   const expanded = expandedId === ticket.id;
   const nextStatus = statuses[statuses.indexOf(ticket.status) + 1];
   const deadlineClass = dueClass(ticket.due);
-  return `<article class="ticket ${expanded ? 'expanded' : ''}" draggable="${!expanded}" tabindex="0" data-ticket-id="${ticket.id}">
+  return `<article class="ticket tint-${ticket.tint || 'blue'} ${expanded ? 'expanded' : ''}" draggable="${!expanded}" tabindex="0" data-ticket-id="${ticket.id}">
     <div class="ticket-row"><p class="ticket-title">${escapeHtml(ticket.title)}</p><button class="advance-ticket" type="button" ${nextStatus ? `data-next-status="${nextStatus}" aria-label="Move to ${nextStatus}" title="Move to ${nextStatus}"` : 'disabled aria-label="Already in done" title="Already in done"'}>→</button></div>
     ${ticket.notes?.trim() ? '<span class="notes-badge">Notes</span>' : ''}
     ${ticket.due ? `<div class="deadline-badge ${deadlineClass}">${dueText(ticket.due)}</div>` : ''}
@@ -189,7 +196,41 @@ document.addEventListener('keydown', event => {
 });
 const composer = document.querySelector('#todo-composer');
 const composerInput = document.querySelector('#new-ticket-title');
-composer.addEventListener('submit', event => { event.preventDefault(); const title = composerInput.value.trim(); if (!title) return; tickets.unshift({ id: crypto.randomUUID(), title, status: 'todo', notes: '', due: '' }); saveTickets(); composer.reset(); render(); composerInput.focus(); });
+composer.addEventListener('submit', event => { event.preventDefault(); const title = composerInput.value.trim(); if (!title) return; tickets.unshift({ id: crypto.randomUUID(), title, status: 'todo', notes: '', due: '', tint: randomCardTint() }); saveTickets(); composer.reset(); render(); composerInput.focus(); });
+document.querySelector('#backup-button').addEventListener('click', () => {
+  const backup = new Blob([JSON.stringify(tickets, null, 2)], { type: 'application/json' });
+  const downloadUrl = URL.createObjectURL(backup);
+  const link = document.createElement('a');
+  link.href = downloadUrl;
+  link.download = `localtodo-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  link.click();
+  URL.revokeObjectURL(downloadUrl);
+});
+const importFile = document.querySelector('#import-file');
+document.querySelector('#import-button').addEventListener('click', () => importFile.click());
+importFile.addEventListener('change', async () => {
+  const file = importFile.files[0];
+  if (!file) return;
+  try {
+    const importedTickets = JSON.parse(await file.text());
+    if (!Array.isArray(importedTickets) || importedTickets.some(ticket => !ticket || typeof ticket.title !== 'string' || !statuses.includes(ticket.status))) throw new Error('Invalid board backup');
+    tickets = importedTickets.map(ticket => ({ id: ticket.id || crypto.randomUUID(), title: ticket.title, status: ticket.status, notes: typeof ticket.notes === 'string' ? ticket.notes : '', due: typeof ticket.due === 'string' ? ticket.due : '', tint: cardTints.includes(ticket.tint) ? ticket.tint : randomCardTint() }));
+    expandedId = null;
+    saveTickets();
+    render();
+  } catch {
+    window.alert('That file is not a valid Localtodo backup.');
+  }
+  importFile.value = '';
+});
+const shortcutsModal = document.querySelector('#shortcuts-modal');
+const helpButton = document.querySelector('#help-button');
+const closeShortcuts = document.querySelector('#close-shortcuts');
+function toggleShortcuts(show) { shortcutsModal.hidden = !show; if (show) closeShortcuts.focus(); else helpButton.focus(); }
+helpButton.addEventListener('click', () => toggleShortcuts(true));
+closeShortcuts.addEventListener('click', () => toggleShortcuts(false));
+shortcutsModal.addEventListener('click', event => { if (event.target === shortcutsModal) toggleShortcuts(false); });
 document.addEventListener('keydown', event => { const activeElement = document.activeElement; const isTyping = ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(activeElement?.tagName); if (event.key === ' ' && !isTyping) { event.preventDefault(); composerInput.focus(); } });
+document.addEventListener('keydown', event => { if (event.key === 'Escape' && !shortcutsModal.hidden) { event.preventDefault(); toggleShortcuts(false); } });
 render();
 document.querySelector('[data-status="todo"]')?.focus();
