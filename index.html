@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7f9fc">
+  <title>Flowboard | A calm place for the work</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <section class="board" aria-label="Kanban board">
+      <div class="column column-stuck" data-status="stuck" tabindex="0" aria-label="Stuck column">
+        <div class="column-heading"><div><span class="column-dot"></span><h2>Stuck</h2></div><span class="count" data-count="stuck">0</span></div>
+        <div class="ticket-list" data-list="stuck"></div>
+        <p class="drop-hint">Drop a ticket here</p>
+      </div>
+      <div class="column column-todo" data-status="todo" tabindex="0" aria-label="Todo column">
+        <div class="column-heading"><div><span class="column-dot"></span><h2>Todo</h2></div><span class="count" data-count="todo">0</span></div>
+        <div class="ticket-list" data-list="todo"></div>
+        <form class="ticket-composer" id="todo-composer"><input id="new-ticket-title" name="title" required maxlength="90" autocomplete="off" placeholder="Add a ticket..." aria-label="New TODO ticket"></form>
+      </div>
+      <div class="column column-doing" data-status="doing" tabindex="0" aria-label="Doing column">
+        <div class="column-heading"><div><span class="column-dot"></span><h2>Doing</h2></div><span class="count" data-count="doing">0</span></div>
+        <div class="ticket-list" data-list="doing"></div>
+      </div>
+      <div class="column column-done" data-status="done" tabindex="0" aria-label="Done column">
+        <div class="column-heading"><div><span class="column-dot"></span><h2>Done</h2></div><span class="count" data-count="done">0</span></div>
+        <div class="ticket-list" data-list="done"></div>
+        <p class="drop-hint">Drop a ticket here</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
